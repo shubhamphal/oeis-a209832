@@ -3364,7 +3364,7 @@ private lemma gauss_quadratic_poly_identity (k : ℕ) (α : ℚ) :
   omega
 
 private noncomputable def diffShiftOp (c : ℚ) (s : ℚ) (f : PowerSeries ℚ) : PowerSeries ℚ :=
-  c • f + s • PowerSeries.derivative ℚ f
+  c • f + s • PowerSeries.derivative f
 
 private noncomputable def risingDiffProd (s : ℚ) : ℕ → PowerSeries ℚ → PowerSeries ℚ
   | 0, f => f
@@ -3393,7 +3393,7 @@ private lemma risingDiffProd_pair_eq (k : ℕ) (f : PowerSeries ℚ) :
     risingDiffProd 1 k (risingDiffProd (-1) k f) =
       (Nat.rec (motive := fun _ => PowerSeries ℚ) f
         (fun j g => ((3 * (j : ℚ) + 1) ^ 2) • g -
-          PowerSeries.derivative ℚ (PowerSeries.derivative ℚ g)) k) := by
+          PowerSeries.derivative (PowerSeries.derivative g)) k) := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -3413,7 +3413,7 @@ private lemma risingDiffProd_pair_eq (k : ℕ) (f : PowerSeries ℚ) :
     rw [← hcomm, ih]
     set g := Nat.rec (motive := fun _ => PowerSeries ℚ) f
       (fun j g => ((3 * (j : ℚ) + 1) ^ 2) • g -
-        PowerSeries.derivative ℚ (PowerSeries.derivative ℚ g)) k
+        PowerSeries.derivative (PowerSeries.derivative g)) k
     simp only [diffShiftOp, map_add, smul_add, smul_smul]
     ext n; simp; ring
 
@@ -3422,10 +3422,10 @@ private lemma momentFunctional_eq_diffOp (P : Polynomial ℚ) :
       PowerSeries.coeff 0
         ((Polynomial.aeval
           ((2 / 3 : ℚ) • (LinearMap.id -
-            (PowerSeries.derivative ℚ).toLinearMap * (PowerSeries.derivative ℚ).toLinearMap) :
+    (PowerSeries.derivative (R := ℚ)).toLinearMap * (PowerSeries.derivative (R := ℚ)).toLinearMap) :
             Module.End ℚ (PowerSeries ℚ)) P) (2 * formalCosh - 1)⁻¹) := by
   let D : Module.End ℚ (PowerSeries ℚ) :=
-    { toFun := PowerSeries.derivative ℚ
+    { toFun := PowerSeries.derivative (R := ℚ)
       map_add' := map_add _
       map_smul' := fun r f => by simp }
   let A : Module.End ℚ (PowerSeries ℚ) := (2 / 3 : ℚ) • (1 - D * D)
@@ -3438,7 +3438,7 @@ private lemma momentFunctional_eq_diffOp (P : Polynomial ℚ) :
     | succ r ihr =>
       intro g n
       rw [pow_succ', Module.End.mul_apply, show D ((D ^ r) g) =
-          PowerSeries.derivative ℚ ((D ^ r) g) from rfl, PowerSeries.coeff_derivative,
+          PowerSeries.derivative ((D ^ r) g) from rfl, PowerSeries.coeff_derivative,
         ihr g (n + 1), show n + 1 + r = n + (r + 1) by omega, Nat.factorial_succ n]
       have hn1 : ((n : ℚ) + 1) ≠ 0 := by positivity
       push_cast; field_simp [hn1]
@@ -3523,22 +3523,22 @@ private lemma risingDiffProd_moment_matrix :
   have hc_denom : PowerSeries.constantCoeff (1 + e ^ 3) = 2 := by
     simp [e]; norm_num
   have hc_ne : PowerSeries.constantCoeff (1 + e ^ 3) ≠ 0 := by rw [hc_denom]; norm_num
-  have hderiv_epow : ∀ a : ℕ, PowerSeries.derivative ℚ (e ^ a) = (a : ℚ) • e ^ a := fun a => by
+  have hderiv_epow : ∀ a : ℕ, PowerSeries.derivative (e ^ a) = (a : ℚ) • e ^ a := fun a => by
     induction a with
     | zero => simp
     | succ a ih =>
-      rw [pow_succ, Derivation.leibniz (PowerSeries.derivative ℚ), ih, PowerSeries.derivative_exp]
+      rw [pow_succ, Derivation.leibniz PowerSeries.derivative, ih, PowerSeries.derivative_exp]
       ext n
       simp only [map_add, PowerSeries.coeff_smul, smul_eq_mul, mul_smul_comm,
         show e = PowerSeries.exp ℚ from rfl]
       rw [show PowerSeries.exp ℚ * PowerSeries.exp ℚ ^ a =
           PowerSeries.exp ℚ ^ a * PowerSeries.exp ℚ from mul_comm _ _]
       push_cast; ring
-  have hderiv_inv : PowerSeries.derivative ℚ (1 + e ^ 3)⁻¹ =
+  have hderiv_inv : PowerSeries.derivative (1 + e ^ 3)⁻¹ =
       -((3 : ℚ) • (e ^ 3 * ((1 + e ^ 3)⁻¹) ^ 2)) := by
     have hmul : (1 + e ^ 3) * (1 + e ^ 3)⁻¹ = 1 := PowerSeries.mul_inv_cancel _ hc_ne
-    have hd := congrArg (PowerSeries.derivative ℚ) hmul
-    rw [Derivation.leibniz (PowerSeries.derivative ℚ), PowerSeries.derivative_one, map_add,
+    have hd := congrArg (PowerSeries.derivative (R := ℚ)) hmul
+    rw [Derivation.leibniz PowerSeries.derivative, PowerSeries.derivative_one, map_add,
       PowerSeries.derivative_one, zero_add, hderiv_epow 3, smul_eq_mul, smul_eq_mul] at hd
     have hmul2 := congrArg ((1 + e ^ 3)⁻¹ * ·) hd
     rw [mul_zero, mul_add, ← mul_assoc, PowerSeries.inv_mul_cancel _ hc_ne, one_mul] at hmul2
@@ -3571,7 +3571,7 @@ private lemma risingDiffProd_moment_matrix :
       simp only [S, PowerSeries.coeff_mk]
       refine Finset.sum_subset (Finset.range_mono (by omega)) fun m _ hnm => ?_
       rw [hu_pow_zero (by have := Finset.mem_range.not.mp hnm; omega), mul_zero]
-    have hdu : PowerSeries.derivative ℚ u = (3 : ℚ) • (1 - u) := by
+    have hdu : PowerSeries.derivative u = (3 : ℚ) • (1 - u) := by
       ext n
       simp only [u, em3, e, map_sub, PowerSeries.coeff_derivative,
         PowerSeries.coeff_rescale, PowerSeries.coeff_exp,
@@ -3585,13 +3585,13 @@ private lemma risingDiffProd_moment_matrix :
       simp only [RingHom.id_apply]
       field_simp [hn1]
     have hdu_pow : ∀ m : ℕ,
-        PowerSeries.derivative ℚ (u ^ (m + 1)) =
+        PowerSeries.derivative (u ^ (m + 1)) =
           (3 * ((m + 1 : ℕ) : ℚ)) • (u ^ m - u ^ (m + 1)) := by
       intro m
       induction m with
       | zero => simp [hdu]
       | succ m ih =>
-        rw [pow_succ u (m + 1), Derivation.leibniz (PowerSeries.derivative ℚ), ih, hdu,
+        rw [pow_succ u (m + 1), Derivation.leibniz PowerSeries.derivative, ih, hdu,
           smul_eq_mul, smul_eq_mul]
         ext n
         simp only [map_add, map_sub, mul_smul_comm, PowerSeries.coeff_smul,
@@ -3603,23 +3603,23 @@ private lemma risingDiffProd_moment_matrix :
       have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
       have hmf : (m.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
       push_cast; field_simp [hm1, hmf]; ring
-    have hode : ∀ n : ℕ, PowerSeries.coeff n (PowerSeries.derivative ℚ S) =
+    have hode : ∀ n : ℕ, PowerSeries.coeff n (PowerSeries.derivative S) =
         -PowerSeries.coeff n S := by
       intro n
       rw [PowerSeries.coeff_derivative, hS_trunc (n + 1) (n + 2) (by omega),
         hS_trunc n (n + 1) (by omega)]
       have hdm : ∀ m : ℕ,
           PowerSeries.coeff (n + 1) (u ^ m) * ((n : ℚ) + 1) =
-            PowerSeries.coeff n (PowerSeries.derivative ℚ (u ^ m)) := fun m => by
+            PowerSeries.coeff n (PowerSeries.derivative (u ^ m)) := fun m => by
         simpa [add_comm] using (PowerSeries.coeff_derivative (u ^ m) n).symm
       have hdm' : ∀ m : ℕ, ((n : ℚ) + 1) * (cb m * PowerSeries.coeff (n + 1) (u ^ m)) =
-          cb m * PowerSeries.coeff n (PowerSeries.derivative ℚ (u ^ m)) := fun m => by
+          cb m * PowerSeries.coeff n (PowerSeries.derivative (u ^ m)) := fun m => by
         rw [← hdm m]; ring
       rw [mul_comm, Finset.mul_sum, Finset.sum_congr rfl fun m _ => hdm' m]
       rw [Finset.sum_range_succ']
       simp only [pow_zero, PowerSeries.derivative_one, map_zero, mul_zero, add_zero]
       have hterm_cb : ∀ m : ℕ,
-          cb (m + 1) * PowerSeries.coeff n (PowerSeries.derivative ℚ (u ^ (m + 1))) =
+          cb (m + 1) * PowerSeries.coeff n (PowerSeries.derivative (u ^ (m + 1))) =
             (3 * (m : ℚ) - 1) * cb m * PowerSeries.coeff n (u ^ m) -
               3 * ((m + 1 : ℕ) : ℚ) * cb (m + 1) * PowerSeries.coeff n (u ^ (m + 1)) :=
         fun m => by
@@ -3680,7 +3680,7 @@ private lemma risingDiffProd_moment_matrix :
       simp [risingDiffProd, u, em3, e, PowerSeries.coeff_mul]
     | succ N ih =>
       -- Multiply by (N + 1) and apply d/dX to both sides!
-      have hdu : PowerSeries.derivative ℚ u = (3 : ℚ) • (1 - u) := by
+      have hdu : PowerSeries.derivative u = (3 : ℚ) • (1 - u) := by
         ext n
         simp only [u, em3, e, map_sub, PowerSeries.coeff_derivative,
           PowerSeries.coeff_rescale, PowerSeries.coeff_exp, PowerSeries.coeff_smul, smul_eq_mul,
@@ -3698,12 +3698,12 @@ private lemma risingDiffProd_moment_matrix :
             3 * ((m + 1 : ℕ) : ℚ) *
               (PowerSeries.coeff N (u ^ m) - PowerSeries.coeff N (u ^ (m + 1))) := by
         intro m
-        have hd : PowerSeries.derivative ℚ (u ^ (m + 1)) =
+        have hd : PowerSeries.derivative (u ^ (m + 1)) =
             (3 * ((m + 1 : ℕ) : ℚ)) • (u ^ m - u ^ (m + 1)) := by
           induction m with
           | zero => simp [hdu]
           | succ m ihm =>
-            rw [pow_succ u (m + 1), Derivation.leibniz (PowerSeries.derivative ℚ), ihm, hdu]
+            rw [pow_succ u (m + 1), Derivation.leibniz PowerSeries.derivative, ihm, hdu]
             ext n
             simp only [map_add, map_sub, PowerSeries.coeff_smul, smul_eq_mul, mul_smul_comm,
               mul_sub, mul_one, ← pow_succ, ← pow_succ']
@@ -3815,10 +3815,10 @@ private lemma risingDiffProd_moment_matrix :
                 (e * PowerSeries.mk fun n => s ^ n * PowerSeries.coeff n f) =
             PowerSeries.coeff N
               (e * PowerSeries.mk fun n => s ^ n * PowerSeries.coeff n (diffShiftOp 1 s f)) := by
-        have hd : PowerSeries.derivative ℚ
+        have hd : PowerSeries.derivative
             (e * PowerSeries.mk fun n => s ^ n * PowerSeries.coeff n f) =
             e * PowerSeries.mk fun n => s ^ n * PowerSeries.coeff n (diffShiftOp 1 s f) := by
-          rw [Derivation.leibniz (PowerSeries.derivative ℚ), PowerSeries.derivative_exp,
+          rw [Derivation.leibniz PowerSeries.derivative, PowerSeries.derivative_exp,
             smul_eq_mul, smul_eq_mul, mul_comm _ e, ← mul_add]
           congr 1
           ext n
@@ -3868,10 +3868,10 @@ private lemma risingDiffProd_moment_matrix :
       have hDp : ∀ (p k : ℕ),
           (p.factorial : ℚ) * PowerSeries.coeff p (risingDiffProd (-1) k g) =
             PowerSeries.coeff 0
-              (risingDiffProd (-1) k ((Nat.iterate (PowerSeries.derivative ℚ) p) g)) := by
+              (risingDiffProd (-1) k ((Nat.iterate (PowerSeries.derivative (R := ℚ)) p) g)) := by
         intro p k
         have hiter_coeff : ∀ (r : ℕ) (h : PowerSeries ℚ) (n : ℕ),
-            PowerSeries.coeff n (Nat.iterate (PowerSeries.derivative ℚ) r h) =
+            PowerSeries.coeff n (Nat.iterate (PowerSeries.derivative (R := ℚ)) r h) =
               (((n + r).factorial : ℚ) / (n.factorial : ℚ)) * PowerSeries.coeff (n + r) h := by
           intro r
           induction r with
@@ -3883,8 +3883,8 @@ private lemma risingDiffProd_moment_matrix :
             have hn1 : ((n : ℚ) + 1) ≠ 0 := by positivity
             push_cast; field_simp [hn1]
         have hcomm : ∀ (r m : ℕ) (h : PowerSeries ℚ),
-            Nat.iterate (PowerSeries.derivative ℚ) r (risingDiffProd (-1) m h) =
-              risingDiffProd (-1) m (Nat.iterate (PowerSeries.derivative ℚ) r h) := by
+            Nat.iterate (PowerSeries.derivative (R := ℚ)) r (risingDiffProd (-1) m h) =
+              risingDiffProd (-1) m (Nat.iterate (PowerSeries.derivative (R := ℚ)) r h) := by
           intro r
           induction r with
           | zero => intro m h; simp
@@ -3909,7 +3909,7 @@ private lemma risingDiffProd_moment_matrix :
                   ∑ k ∈ Finset.range (Q + 1),
                     (PowerSeries.coeff 0
                       (risingDiffProd (-1) k
-                        (Nat.iterate (PowerSeries.derivative ℚ) ij.2 g)) /
+                        (Nat.iterate (PowerSeries.derivative (R := ℚ)) ij.2 g)) /
                       ((3 : ℚ) ^ k * (k.factorial : ℚ))) * PowerSeries.coeff Q (u ^ k)) := by
         simp_rw [PowerSeries.coeff_mul, Finset.sum_div, Finset.sum_mul]
         rw [Finset.sum_comm]
@@ -3927,7 +3927,7 @@ private lemma risingDiffProd_moment_matrix :
       refine Finset.sum_congr rfl fun ab _ => ?_
       rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk]
       have hiter_coeff : ∀ (r : ℕ) (h : PowerSeries ℚ) (n : ℕ),
-          PowerSeries.coeff n (Nat.iterate (PowerSeries.derivative ℚ) r h) =
+          PowerSeries.coeff n (Nat.iterate (PowerSeries.derivative (R := ℚ)) r h) =
             (((n + r).factorial : ℚ) / (n.factorial : ℚ)) * PowerSeries.coeff (n + r) h := by
         intro r
         induction r with
@@ -4629,7 +4629,7 @@ theorem momentFunctional_dualHahnBasis (k : ℕ) :
       (2 : ℚ) ^ k * (k.factorial : ℚ) * ∏ j ∈ Finset.range k, (3 * (j : ℚ) + 1) := by
   rw [momentFunctional_eq_diffOp]
   set Dlin : Module.End ℚ (PowerSeries ℚ) :=
-    (PowerSeries.derivative ℚ).toLinearMap
+    (PowerSeries.derivative (R := ℚ)).toLinearMap
   set A : Module.End ℚ (PowerSeries ℚ) := (2 / 3 : ℚ) • (LinearMap.id - Dlin * Dlin)
   have hprod :
       (Polynomial.aeval A (dualHahnBasis k)) (2 * formalCosh - 1)⁻¹ =
@@ -4648,7 +4648,7 @@ theorem momentFunctional_dualHahnBasis (k : ℕ) :
       congr 1
       set g := Nat.rec (motive := fun _ => PowerSeries ℚ) (2 * formalCosh - 1)⁻¹
         (fun j g => ((3 * (j : ℚ) + 1) ^ 2) • g -
-          PowerSeries.derivative ℚ (PowerSeries.derivative ℚ g)) k
+          PowerSeries.derivative (PowerSeries.derivative g)) k
       simp only [map_add, Polynomial.aeval_X, Polynomial.aeval_C,
         Algebra.algebraMap_eq_smul_one, A]
       ext n
@@ -7593,15 +7593,15 @@ theorem shiftedDworkSeries_int_coeff (i N : ℕ) :
     have hzero : ∀ {k m : ℕ}, m < k → PowerSeries.coeff m (logInv c ^ k) = 0 := fun hmk => by
       simpa using coeff_eq_zero_of_prod_constantCoeff_zero (fun _ => logInv c)
         (fun _ => by simp [logInv]) hmk
-    have hd_log : PowerSeries.derivative ℚ (logInv c) =
+    have hd_log : PowerSeries.derivative (logInv c) =
         PowerSeries.mk fun m => (c : ℚ) ^ (m + 1) := by
       ext m
       simp only [PowerSeries.coeff_derivative, logInv, PowerSeries.coeff_mk,
         Nat.add_one_ne_zero, ↓reduceIte]
       have hm1 : ((m : ℚ) + 1) ≠ 0 := by positivity
       field_simp [hm1]; push_cast; ring
-    have hd_fexp : PowerSeries.derivative ℚ (fexp (logInv c)) =
-        fexp (logInv c) * PowerSeries.derivative ℚ (logInv c) := by
+    have hd_fexp : PowerSeries.derivative (fexp (logInv c)) =
+        fexp (logInv c) * PowerSeries.derivative (logInv c) := by
       ext m
       rw [PowerSeries.coeff_derivative]
       simp only [fexp, PowerSeries.coeff_mk]
@@ -7612,24 +7612,24 @@ theorem shiftedDworkSeries_int_coeff (i N : ℕ) :
           1 / ((k + 1).factorial : ℚ) * PowerSeries.coeff (m + 1) (logInv c ^ (k + 1)) *
               ((m : ℚ) + 1) =
             (1 / (k.factorial : ℚ)) *
-              PowerSeries.coeff m (logInv c ^ k * PowerSeries.derivative ℚ (logInv c)) :=
+              PowerSeries.coeff m (logInv c ^ k * PowerSeries.derivative (logInv c)) :=
         fun k => by
-          have hdk : PowerSeries.derivative ℚ (logInv c ^ (k + 1)) =
-              ((k + 1 : ℕ) : ℚ) • (logInv c ^ k * PowerSeries.derivative ℚ (logInv c)) := by
+          have hdk : PowerSeries.derivative (logInv c ^ (k + 1)) =
+              ((k + 1 : ℕ) : ℚ) • (logInv c ^ k * PowerSeries.derivative (logInv c)) := by
             induction k with
             | zero => simp
             | succ k ih =>
-              rw [pow_succ (logInv c) (k + 1), Derivation.leibniz (PowerSeries.derivative ℚ), ih]
+              rw [pow_succ (logInv c) (k + 1), Derivation.leibniz PowerSeries.derivative, ih]
               ext r; simp only [map_add, PowerSeries.coeff_smul, smul_eq_mul]
               have hcomm : ((k + 1 : ℕ) : ℚ) •
-                  (logInv c ^ k * PowerSeries.derivative ℚ (logInv c)) * logInv c =
+                  (logInv c ^ k * PowerSeries.derivative (logInv c)) * logInv c =
                   ((k + 1 : ℕ) : ℚ) •
-                    (logInv c ^ (k + 1) * PowerSeries.derivative ℚ (logInv c)) := by
+                    (logInv c ^ (k + 1) * PowerSeries.derivative (logInv c)) := by
                 rw [smul_mul_assoc, pow_succ]; congr 1; ring
               have hcr : PowerSeries.coeff r
-                  ((logInv c ^ k * PowerSeries.derivative ℚ (logInv c)) * logInv c) =
+                  ((logInv c ^ k * PowerSeries.derivative (logInv c)) * logInv c) =
                   PowerSeries.coeff r
-                    (logInv c ^ (k + 1) * PowerSeries.derivative ℚ (logInv c)) :=
+                    (logInv c ^ (k + 1) * PowerSeries.derivative (logInv c)) :=
                 congrArg (PowerSeries.coeff r) (by rw [pow_succ]; ring)
               rw [mul_smul_comm, PowerSeries.coeff_smul, smul_eq_mul, mul_comm (logInv c), hcr]
               push_cast; ring
@@ -7637,7 +7637,7 @@ theorem shiftedDworkSeries_int_coeff (i N : ℕ) :
           rw [PowerSeries.coeff_derivative, PowerSeries.coeff_smul, smul_eq_mul] at hc
           have h1 : PowerSeries.coeff (m + 1) (logInv c ^ (k + 1)) * ((m : ℚ) + 1) =
               ((k : ℚ) + 1) *
-                PowerSeries.coeff m (logInv c ^ k * PowerSeries.derivative ℚ (logInv c)) := by
+                PowerSeries.coeff m (logInv c ^ k * PowerSeries.derivative (logInv c)) := by
             push_cast at hc; simpa [add_comm] using hc
           rw [mul_assoc, h1, Nat.factorial_succ]
           have hk1 : ((k : ℚ) + 1) ≠ 0 := by positivity
