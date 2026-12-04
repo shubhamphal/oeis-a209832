@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA209832.habiro_base_doubling_finite",
+    "OeisA209832.habiro_base_doubling_odd_root_of_unity",
+    "OeisA209832.habiro_base_doubling_formal_int",
+    "OeisA209832.a209832_truncation_stable",
+    "OeisA209832.habiro_base_doubling_egf",
+    "OeisA209832.rogers_false_theta_identity",
+    "OeisA209832.eulerThirdNumber_recurrence",
+    "OeisA209832.a209832_eq_eulerThird_sum",
+    "OeisA209832.eulerThirdNumber_glaisher",
+    "OeisA209832.momentFunctional_dualHahnBasis",
+    "OeisA209832.dualHahnPoly_three_term_recurrence",
+    "OeisA209832.dualHahnPoly_orthogonality",
+    "OeisA209832.bala_s_fraction",
+    "OeisA209832.nestedSFrac_eq_convergent",
+    "OeisA209832.reciprocal_bala_s_fraction",
+    "OeisA209832.hankel_det_a209832",
+    "OeisA209832.shifted_hankel_det_a209832",
+    "OeisA209832.a209832_stieltjes_integral",
+    "OeisA209832.a209832_kotesovec_asymptotic",
+    "OeisA209832.a209832_int_pos_and_two_pow_dvd",
+    "OeisA209832.a209832_shifted_gauss_congruence",
+    "OeisA209832.shiftedDworkSeries_int_coeff",
+    "OeisA209832.a209832_initial_values"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,216 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Stieltjes Continued Fractions, Habiro Base Doubling, and Limiting Continuous Dual Hahn Polynomials for OEIS A209832"
+  description: >-
+    Self-contained Lean 4 proof of Peter Bala's Stieltjes continued fraction
+    conjecture (March 14, 2012) and the Vaclav Kotesovec (October 9, 2023) and
+    Hwang-Jin (2021) asymptotic formula for OEIS sequence A209832, together
+    with the companion 11-page AMS LaTeX paper in paper/oeis_a209832.tex.
+    Establishes a universal all-N finite Habiro-ring base-doubling identity
+    with explicit odd-cyclotomic remainder over any commutative ring R and unit
+    q, a modulus-6 Rogers false-theta identity and Euler-Maclaurin radial-limit
+    closed form in terms of Glaisher's positive H'-numbers (OEIS A002114), an
+    explicit monic limiting continuous dual Hahn orthogonal polynomial sequence
+    yielding both Bala's S-fraction and the swapped reciprocal S-fraction as
+    well as closed Hankel determinants, the positive Stieltjes moment integral
+    on (0, infty), the super-exponential asymptotic, 2^m-divisibility, all-prime
+    shifted Gauss congruences, and shifted Dwork formal-exponential integrality.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.CO", "math.CA"]
+  msc2020: ["11B65", "33D15", "05A15", "30B70", "33C45"]
+
+sources:
+  - title: "Stieltjes Continued Fractions, Habiro Base Doubling, and Limiting Continuous Dual Hahn Polynomials for OEIS A209832"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a209832.tex"
+    relationship: "other"
+    note: "Complete proof of Peter Bala's Stieltjes continued fraction conjecture for OEIS A209832 via universal Habiro base doubling, modulus-6 Rogers false-theta radial asymptotics, Glaisher H'-numbers, and limiting continuous dual Hahn orthogonal polynomials, together with the reciprocal S-fraction, Hankel determinants, positive Stieltjes moment measure, Kotesovec and Hwang-Jin asymptotic, and shifted Gauss-Dwork arithmetic; formalized in OeisA209832.lean with companion paper paper/oeis_a209832.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Sequence A209832: Expansion of the q-series Sum_{n>=0} (-1)^n*q^(n+1)*Product_{k = 1..n} (1 - q^(2*k-1)), q = exp(t), as a formal Taylor series in t."
+    authors:
+      - "Peter Bala"
+      - "Vaclav Kotesovec"
+    type: "website"
+    location: "https://oeis.org/A209832"
+    relationship: "background"
+    note: "Source OEIS entry A209832 (authored by Peter Bala on March 14, 2012 with the open conjectural S-fraction expansion having partial numerators 2n(3n - 2) and 2n(3n - 1), and asymptotic formula contributed by Vaclav Kotesovec on October 9, 2023)."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete self-contained proof in OeisA209832 of all twenty-three exported
+    theorems (with twenty-two term-mode public definitions), covering universal
+    finite Habiro base doubling, odd root-of-unity and formal-unit transfers,
+    the modulus-6 Rogers false-theta identity, the Glaisher H'-number closed
+    form and recurrence, limiting continuous dual Hahn basis moments,
+    three-term recurrence, and orthogonality, Bala's S-fraction conjecture and
+    literal nested continued fraction equivalence, the swapped reciprocal
+    S-fraction, both Hankel determinants, the Stieltjes moment integral, the
+    Kotesovec and Hwang-Jin asymptotic, 2^m-divisibility, all-prime shifted
+    Gauss congruences, shifted Dwork integrality, and initial terms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 2 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from OEIS sequence A209832 (authored by Peter Bala on March 14, 2012, with asymptotic note by Vaclav Kotesovec on October 9, 2023); formalized directly over six Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the universal Habiro base-doubling identity, modulus-6 Rogers false-theta radial Euler-Maclaurin expansion, limiting continuous dual Hahn orthogonality and S-fraction proofs, Hankel determinants, Stieltjes integral, asymptotic, and Gauss-Dwork congruence proofs, formalized OeisA209832.lean, and prepared paper/oeis_a209832.tex."
+
+fidelity:
+  divergences: >-
+    None. All twenty-two public definitions are tactic-free and match the exact
+    exponential-generating-function definition of OEIS A209832 (with verified
+    truncation stability for K >= m + 1), Bala's S-fraction partial numerators
+    2n(3n - 2) and 2n(3n - 1), both standard convergent recurrence and literal
+    top-down nested inversion, and Kotesovec's asymptotic formula; all
+    twenty-three theorem signatures are tactic-free and use only propext,
+    Classical.choice, and Quot.sound.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel under -DwarningAsError=true and mathlibStandardSet, leanchecker, and the official Lean 4 comparator across all twenty-three exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity check against OEIS A209832, independent symbolic and 80-digit numerical verification of Tables 1-3 and all identities, and programmatic declaration alignment against paper/oeis_a209832.tex."
+
+alignment:
+  namespace: "OeisA209832"
+  statements:
+    - source: "Theorem 1.1, eq. (4) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.habiro_base_doubling_finite"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Universal all-N finite Habiro base-doubling identity with explicit odd-cyclotomic remainder over any commutative ring R and unit q."
+    - source: "Theorem 1.1(a) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.habiro_base_doubling_odd_root_of_unity"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Exact agreement of the N-th partial sums of F(q) and G(q^{-2}) whenever q^{2M+1} = 1 with M <= N."
+    - source: "Theorem 1.1(b) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.habiro_base_doubling_formal_int"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Agreement modulo X^{N+1} in Z[[X]] between the N-th partial sums at the formal unit q = 1 + X."
+    - source: "Section 1.1 and Theorem 1.1(c) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_truncation_stable"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Truncation stability a(m) = m! [x^m] sum_{n < K} balaSummand n for every K >= m + 1."
+    - source: "Theorem 1.1(c) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.habiro_base_doubling_egf"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Base-doubled exponential-generating-function representation of a(m) in Q[[x]] for every K >= m + 1."
+    - source: "Theorem 1.2, eq. (5) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.rogers_false_theta_identity"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Modulus-6 Rogers false-theta and periodic character psi_6 expansions of G(p) for all real |p| < 1."
+    - source: "Theorem 1.2 (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.eulerThirdNumber_recurrence"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Base value R_0 = 1 and signed even-binomial recurrence for R_j = (2j)! [w^{2j}] (2 cos w - 1)^{-1}."
+    - source: "Theorem 1.2, eq. (6) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_eq_eulerThird_sum"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Closed form a(m) = (2/3)^m sum_{j=0}^m C(m, j) R_j for all m >= 0 via radial Euler-Maclaurin expansion."
+    - source: "Theorem 1.2 (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.eulerThirdNumber_glaisher"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Integrality and decomposition R_j = 2 H'_j with strictly positive integers H'_j (Glaisher's H'-numbers, OEIS A002114) for all j >= 1."
+    - source: "Theorem 1.3(1) and Proposition 4.1 (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.momentFunctional_dualHahnBasis"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Exact basis moment formula L(B_k) = 2^k k! prod_{j < k} (3j + 1) for all k >= 0."
+    - source: "Theorem 1.3(2) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.dualHahnPoly_three_term_recurrence"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Three-term recurrence for the monic limiting continuous dual Hahn polynomials P_n(X)."
+    - source: "Theorem 1.3(2) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.dualHahnPoly_orthogonality"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Exact orthogonality L(P_n P_m) = delta_{n,m} prod_{r=1}^{2n} c_r for all n, m >= 0."
+    - source: "Theorem 1.3(3) (paper/oeis_a209832.tex); Peter Bala's OEIS A209832 S-fraction conjecture"
+      lean: "OeisA209832.bala_s_fraction"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Proves B_N(0) = 1 and [X^m] (A_N(X) B_N(X)^{-1}) = a(m) for all N >= 1 and m < N with c_{2n-1} = 2n(3n - 2), c_{2n} = 2n(3n - 1)."
+    - source: "Theorem 1.3(3) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.nestedSFrac_eq_convergent"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Equivalence of the top-down nested continued fraction in Q[[X]] with A_N(X) B_N(X)^{-1} for all N >= 1."
+    - source: "Theorem 1.3(4) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.reciprocal_bala_s_fraction"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Swapped reciprocal S-fraction with d_{2n-1} = 2n(3n - 1), d_{2n} = 2n(3n - 2) for m! [x^m] (exp(2x) F(exp(x)))."
+    - source: "Theorem 1.3(5) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.hankel_det_a209832"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Closed product evaluation of the Hankel determinant det[a(i + j)]_{0 <= i, j < n} for all n >= 0."
+    - source: "Theorem 1.3(5) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.shifted_hankel_det_a209832"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Closed product evaluation of the shifted Hankel determinant det[a(i + j + 1)]_{0 <= i, j < n} for all n >= 0."
+    - source: "Theorem 1.4(1) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_stieltjes_integral"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Positive Stieltjes moment representation a(m) = int_0^infty (6y^2 + 2/3)^m w(y) dy for all m >= 0."
+    - source: "Theorem 1.4(2) (paper/oeis_a209832.tex); Kotesovec and Hwang-Jin asymptotic"
+      lean: "OeisA209832.a209832_kotesovec_asymptotic"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Asymptotic equivalence a(m) / K(m) -> 1 as m -> infty for K(m) = 2^{3m+2} 3^{m+1/2} m^{2m+1/2} / (e^{2m} pi^{2m+1/2})."
+    - source: "Theorem 1.4(3) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_int_pos_and_two_pow_dvd"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Integrality, strict positivity, and divisibility 2^m | a(m) for all m >= 0."
+    - source: "Theorem 1.4(4) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_shifted_gauss_congruence"
+      module: "OeisA209832"
+      status: "proved"
+      note: "All-prime shifted Gauss congruences a(i + n p^r) = a(i + n p^{r-1}) (mod p^r) for all primes p >= 2, i >= 0, and n, r >= 1."
+    - source: "Theorem 1.4(5) (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.shiftedDworkSeries_int_coeff"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Integrality of all coefficients of exp(sum_{n >= 1} a(n + i) X^n / n) for every shift i >= 0."
+    - source: "Section 1.1 and Section 6 (paper/oeis_a209832.tex)"
+      lean: "OeisA209832.a209832_initial_values"
+      module: "OeisA209832"
+      status: "proved"
+      note: "Certified initial values (a(0), ..., a(5)) = (1, 2, 12, 200, 6576, 353312) matching OEIS A209832."
